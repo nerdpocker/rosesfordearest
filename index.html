@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Bouquet for You</title>
+<meta name="claude:search" content="A realistic 3D rose bouquet with kraft paper, ribbon and baby’s breath. Tap a flower to bloom or close it, drag to turn it, and open the tucked-in love letter card.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;1,400&family=Dancing+Script:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d2b27;--glow:#4a5f55;--ink:#f3e9dc;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 42%,var(--glow),var(--bg) 70%);color:var(--ink);font-family:Fraunces,Georgia,serif;display:flex;flex-direction:column;text-align:center}
+header{padding:clamp(40px,7vh,64px) 16px 0}
+h1{font:600 clamp(38px,11vw,56px)/1.1 'Dancing Script',cursive;color:#f6e7d6;text-shadow:0 2px 18px #e0607a55}
+header p{font:italic 500 clamp(18px,4.8vw,22px)/1.3 'Cormorant Garamond',Georgia,serif;letter-spacing:.02em;opacity:.85;margin-top:6px}
+p{font-style:italic;opacity:.8;margin-top:4px}
+#stage{flex:1;min-height:0;cursor:grab;touch-action:none}
+canvas{display:block}
+header,footer{transition:opacity 2.5s 1.2s}
+body:not(.buka) header,body:not(.buka) footer{opacity:0}
+#kabut{position:fixed;inset:0;z-index:5;display:grid;place-items:center;border:0;padding:0;overflow:hidden;cursor:pointer;color:var(--ink);font:italic 22px/1.4 Fraunces,Georgia,serif;background:radial-gradient(ellipse at 50% 50%,#1d2b27d9,#0c1311f2 80%);transition:opacity 3s ease-out,visibility 0s 3s}
+body.buka #kabut{opacity:0;visibility:hidden;pointer-events:none}
+.awan{position:absolute;width:90vmax;height:60vmax;border-radius:50%;background:radial-gradient(closest-side,#cfe0d84d,#cfe0d800);filter:blur(30px);animation:hanyut 14s ease-in-out infinite alternate;transition:transform 3.5s ease-in}
+.a1{left:-30vmax;top:5%}
+.a2{right:-35vmax;top:30%;animation-duration:18s;animation-direction:alternate-reverse}
+.a3{left:10%;bottom:-25vmax;animation-duration:22s}
+@keyframes hanyut{from{translate:-6vw 0}to{translate:8vw 3vh}}
+body.buka .a1{transform:translateX(-70vw)}
+body.buka .a2{transform:translateX(70vw)}
+body.buka .a3{transform:translateY(60vh)}
+.teks{position:relative;text-align:center;animation:napas 3s ease-in-out infinite}
+.teks small{display:block;margin-top:12px;font:normal 13px Fraunces,Georgia,serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+body.buka .teks{animation:none;opacity:0;transition:opacity .8s}
+@keyframes napas{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.awan,.teks{animation:none}}
+footer{padding:12px 16px calc(68px + env(safe-area-inset-bottom,0px));font:italic 500 16px/1.3 'Cormorant Garamond',Georgia,serif;opacity:.75}
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(24px,env(safe-area-inset-top,0px)) 0 max(24px,env(safe-area-inset-bottom,0px));border:0;background:none;overflow-y:auto;color:#4a2028;font:400 17px/1.8 Fraunces,Georgia,serif;text-align:left;outline:none}
+dialog[open]{display:flex}
+.surat{flex-shrink:0;width:min(410px,90vw);margin:auto;padding:46px 38px 30px;border-top:6px solid #8a1c30;border-radius:3px;outline:1px solid #c9a77c;outline-offset:-14px;background:linear-gradient(#fffdf8,#f9f1e1);box-shadow:0 24px 70px #000a,0 2px 6px #0004}
+dialog[open] .surat{animation:buka .55s ease-out}
+dialog::backdrop{background:#000a}
+@keyframes buka{from{opacity:0;transform:perspective(700px) rotateX(-75deg) scale(.8)}}
+@media (prefers-reduced-motion:reduce){dialog[open] .surat{animation:none}}
+dialog p{margin:0 0 14px;font-style:normal;opacity:1}
+dialog p:first-of-type{font-style:italic;font-size:19px}
+dialog h2{font:600 42px/1.15 'Dancing Script',cursive;color:#8a1c30;text-align:center;margin-bottom:10px}
+.garis{height:1px;width:40%;margin:0 auto 26px;background:linear-gradient(90deg,transparent,#c9a77c,transparent)}
+
+.ttd{text-align:right;font-style:italic;margin-top:24px}
+#kelopak{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+#kelopak i{position:absolute;top:0;animation:jatuh linear infinite;will-change:transform}
+#kelopak span{display:block;perspective:500px;animation:goyang ease-in-out infinite alternate}
+#kelopak b{display:block;border-radius:55% 45% 55% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 30% 25%,color-mix(in srgb,var(--c),#fff 35%),var(--c) 55%,color-mix(in srgb,var(--c),#000 45%));box-shadow:inset -2px -3px 5px #0003;opacity:.92;animation:balik ease-in-out infinite alternate}
+@keyframes jatuh{from{transform:translateY(-12vh)}to{transform:translateY(112vh)}}
+@keyframes goyang{from{transform:translateX(calc(var(--x)*-1))}to{transform:translateX(var(--x))}}
+@keyframes balik{from{transform:rotateX(0) rotateY(-30deg) rotateZ(-25deg)}to{transform:rotateX(160deg) rotateY(40deg) rotateZ(35deg)}}
+#tutup{display:block;margin:10px auto 0;font:inherit;font-size:15px;padding:6px 22px;border:1px solid #8a1c30;border-radius:20px;background:none;color:#8a1c30;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>A bouquet for you</h1>
+<p>Flowers that will never wilt.</p>
+</header>
+<div id="stage"></div>
+<footer>Tap the flowers and the card. Drag left, right or up to turn.</footer>
+<button id="kabut" type="button" aria-label="Reveal the bouquet">
+<span class="awan a1"></span><span class="awan a2"></span><span class="awan a3"></span>
+<span class="teks">Something is waiting for you…<small>tap to reveal</small></span>
+</button>
+<dialog id="kartu" autofocus>
+<div class="surat">
+<h2>For <span id="nama"></span></h2>
+<div class="garis" aria-hidden="true"></div>
+<p>My love,</p>
+<p>I wanted to give you flowers that stay. Real ones fade after a week, but what I feel for you doesn’t, so I made you these.</p>
+<p>Thank you for the little things: the way you laugh, the way you listen, and how an ordinary day feels softer because you’re in it.</p>
+<p>On your tired days, open this again. Let every rose remind you that someone is proud of you, rooting for you, and choosing you.</p>
+<p>I love you, today and on all the days after.</p>
+<p class="ttd">Forever yours ♥<br>@ganggers</p>
+<button id="tutup">Close</button>
+</div>
+</dialog>
+<div id="kelopak" popover="manual" aria-hidden="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== ATUR WARNA DI SINI =====
+const WARNA_BUNGA  = '#a80f24';   // pink: '#e57f98' | putih: '#f1e4d2' | kuning: '#e8a22e' | ungu: '#74489f'
+const WARNA_KERTAS = '#b58a60';
+const WARNA_TISU   = '#efe5d8';
+const WARNA_PITA   = '#e6cbbb';
+// ===== ATUR NAMA PACAR DI SINI =====
+const NAMA = 'My Love';   // ganti dengan nama bf/gf
+// ==============================
+
+const stage=document.getElementById('stage');
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const col=h=>new THREE.Color(h).convertSRGBToLinear();
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xfff1e4,0x1c2a22,.6));
+const sun=new THREE.DirectionalLight(0xffe6c8,1.45);
+sun.position.set(-4,5,6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});
+scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffd9d0,.35);fill.position.set(4,0,5);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xbcd4ff,.6);rim.position.set(3,4,-5);scene.add(rim);
+const bq=new THREE.Group();scene.add(bq);
+
+function tex(draw,srgb=true){
+  const c=document.createElement('canvas');c.width=c.height=512;
+  draw(c.getContext('2d'));
+  const t=new THREE.CanvasTexture(c);if(srgb)t.encoding=THREE.sRGBEncoding;
+  t.anisotropy=4;return t;
+}
+function speckle(g,n,len){
+  for(let i=0;i<n;i++){g.fillStyle=rnd()>.5?'rgba(255,255,255,.07)':'rgba(40,10,10,.07)';g.fillRect(rnd()*512,rnd()*512,rnd()*len+1,1)}
+}
+function veins(g,color,n,spread){
+  g.strokeStyle=color;
+  for(let i=0;i<n;i++){
+    const x=256+(i/(n-1)-.5)*spread+(rnd()-.5)*20;
+    g.lineWidth=.5+rnd()*1.5;g.beginPath();g.moveTo(256,512);
+    g.quadraticCurveTo(256+(x-256)*.4,300,x,rnd()*100);g.stroke();
+  }
+}
+// urat & gradasi kelopak (dikalikan dengan warna bunga)
+const petalTex=tex(g=>{
+  const gr=g.createLinearGradient(0,512,0,0);
+  gr.addColorStop(0,'#6a5a58');gr.addColorStop(.45,'#cfc6c6');gr.addColorStop(.9,'#ffffff');gr.addColorStop(1,'#d8d0d0');
+  g.fillStyle=gr;g.fillRect(0,0,512,512);
+  veins(g,'rgba(90,20,30,.16)',46,620);speckle(g,5000,3);
+});
+
+function geoFrom(nu,nv,fn){
+  const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++){const q=fn(uv.getX(i)*2-1,uv.getY(i));p.setXYZ(i,q.x,q.y,q.z)}
+  g.computeVertexNormals();return g;
+}
+
+// satu kelopak: o=0 kuncup, o=1 mekar
+function petalPoint(u,v,t,a0,wav,o){
+  const L=(.52+.24*t)*(o?1:1.04-.04*t);
+  const end=v*(1-.045*Math.exp(-u*u*30)-.16*Math.pow(u,4));
+  const p0=o?.45+t*1.15:.45+t*.95;
+  const p1=o?-.4+t*1.05:-.5+t*.28;
+  const roll=o?t*t*(.7+1.1*u*u):0;
+  let r=.012+t*.07,y=t*.015;
+  for(let k=0,n=10;k<n;k++){
+    const s=end*(k+.5)/n,e=Math.max(0,(s-.68)/.32);
+    const phi=p0+(p1-p0)*sm(s/.62)+roll*e*e;
+    r+=Math.sin(phi)*L*end/n;y+=Math.cos(phi)*L*end/n;
+  }
+  const w=(.11+.27*t)*Math.pow(Math.sin(Math.PI*Math.min(1,v*.74+.1)),.55);
+  const a=a0+Math.max(-2.7,Math.min(2.7,u*w/Math.max(r,.075)));
+  r=Math.max(.008,r+u*.012+Math.sin(u*7+wav)*.011*v*v*(.4+o));
+  y+=Math.sin(u*4+wav*2)*.012*v*v;
+  return V(Math.cos(a)*r,y-.28,Math.sin(a)*r);
+}
+function petalGeo(t,a0,wav){
+  const bud=geoFrom(14,16,(u,v)=>petalPoint(u,v,t,a0,wav,0));
+  const open=geoFrom(14,16,(u,v)=>petalPoint(u,v,t,a0,wav,1));
+  bud.morphAttributes.position=[open.attributes.position];
+  bud.morphAttributes.normal=[open.attributes.normal];
+  return bud;
+}
+
+const base=col(WARNA_BUNGA);
+const petalMats=[.55,.75,.92,1.06].map(k=>new THREE.MeshStandardMaterial({
+  color:base.clone().multiplyScalar(k),emissive:base.clone().multiplyScalar(.05),
+  map:petalTex,bumpMap:petalTex,bumpScale:.006,roughness:.58,
+  side:THREE.DoubleSide,morphTargets:true,morphNormals:true}));
+const N=38;
+const variants=[0,1,2].map(()=>Array.from({length:N},(_,i)=>petalGeo(i/(N-1),i*2.39996+rnd()*.25,rnd()*6)));
+
+const std=o=>new THREE.MeshStandardMaterial(Object.assign({side:THREE.DoubleSide,roughness:.75},o));
+function add(g,m,p=bq){const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+
+const leafTex=tex(g=>{
+  g.fillStyle='#3d6234';g.fillRect(0,0,512,512);speckle(g,7000,4);
+  g.strokeStyle='rgba(175,200,125,.55)';g.lineWidth=5;
+  g.beginPath();g.moveTo(256,512);g.lineTo(256,0);g.stroke();
+  g.lineWidth=2;
+  for(let y=470;y>40;y-=48)[-1,1].forEach(d=>{g.beginPath();g.moveTo(256,y);g.quadraticCurveTo(256+d*110,y-35,256+d*250,y-130);g.stroke()});
+});
+const leafMat=std({map:leafTex,bumpMap:leafTex,bumpScale:.012,roughness:.48});
+const leafGeo=(len,wid)=>geoFrom(10,40,(u,v)=>{
+  const w=wid*Math.pow(Math.sin(v*Math.PI),.75)*(1-v*.25)*(1+.09*((v*18)%1)*Math.abs(u));
+  return V(v*len,Math.sin(v*2.5)*len*.2+Math.abs(u)*w*.4+Math.sin(v*14)*u*.012,u*w);
+});
+const stemMat=std({color:col('#3f6330'),roughness:.6});
+const stem=(pts,rad=.045)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,rad,7),stemMat);
+
+const roses=[],hits=[];
+function rose(variant){
+  const head=new THREE.Group(),r={head,petals:[],open:0,target:1,delay:0};
+  variants[variant].forEach((g,i)=>{
+    const m=add(g,petalMats[Math.min(3,Math.floor(i/N*3+rnd()*1.2))],head);
+    m.frustumCulled=false;r.petals.push(m);
+  });
+  const sepal=leafGeo(.52,.07);
+  for(let i=0;i<5;i++){const l=add(sepal,leafMat,head);l.position.y=-.29;l.rotation.set(0,i*1.2566,-.15-rnd()*.35,'YXZ')}
+  add(new THREE.SphereGeometry(.11,16,12),stemMat,head).position.y=-.32;
+  const hit=add(new THREE.SphereGeometry(.56,12,8),new THREE.MeshBasicMaterial(),head);
+  hit.visible=false;hit.userData.rose=r;hits.push(hit);roses.push(r);
+  return r;
+}
+
+const origin=V(0,-2.6,0),spots=[[0,1.12,.12]];
+for(let i=0;i<7;i++){const a=i/7*Math.PI*2+Math.PI/2;spots.push([Math.cos(a)*1.02,.68-Math.sin(a)*.34+rnd()*.1,Math.sin(a)*.85])}
+spots.forEach((s,i)=>{
+  const p=V(...s),n=p.clone().sub(origin).normalize();n.z+=.38;n.normalize();
+  const r=rose(i%3);
+  r.head.position.copy(p);r.head.quaternion.setFromUnitVectors(V(0,1,0),n);r.head.rotateY(rnd()*6);
+  r.head.scale.setScalar(.98+rnd()*.14);r.delay=0;r.order=i;r.final=(i===3||i===6)?0:1;
+  r.target=0;          // dua bunga mulai sebagai kuncup
+  bq.add(r.head);
+  stem([p.clone().addScaledVector(n,-.32),V(p.x*.25,-1.2,p.z*.25),V(p.x*.06,-2.2,p.z*.06),V(-p.x*.22,-3.45,-p.z*.22)]);
+});
+const big=leafGeo(1.25,.34);
+for(let i=0;i<30;i++){
+  const a=i/30*Math.PI*2+rnd()*.3,l=add(big,leafMat);
+  l.position.set(Math.cos(a)*.6,-.3+rnd()*.65,Math.sin(a)*.5);
+  l.scale.setScalar(.7+rnd()*.55);
+  l.rotation.set(rnd()-.5,-a,.1+rnd()*.7,'YXZ');
+}
+// baby's breath
+const bud=new THREE.IcosahedronGeometry(.03,1),white=std({color:col('#fbf5e8'),emissive:col('#2d2a24')});
+for(let c=0;c<38;c++){
+  const a=rnd()*Math.PI*2,d=.65+rnd()*1.05;
+  const p=V(Math.cos(a)*d,1.45-d*d*.36+rnd()*.3,Math.sin(a)*d*.75);
+  stem([V(p.x*.2,-1,p.z*.2),p],.01);
+  for(let i=0;i<8;i++){
+    const q=V(p.x+(rnd()-.5)*.34,p.y+(rnd()-.3)*.26,p.z+(rnd()-.5)*.34);
+    stem([p,q],.005);
+    const f=add(bud,white);f.position.copy(q);f.scale.set(1,.7,1);
+  }
+}
+
+// kertas pembungkus berkerut
+function paper(color){
+  const t=tex(g=>{
+    g.fillStyle=color;g.fillRect(0,0,512,512);speckle(g,16000,7);
+    for(let i=0;i<70;i++){g.strokeStyle=i%2?'rgba(255,255,255,.14)':'rgba(70,40,15,.14)';g.lineWidth=1+rnd()*2;
+      let x=rnd()*512,y=rnd()*512;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*180,y+(rnd()-.5)*180);g.stroke()}
+  });
+  return std({map:t,bumpMap:t,bumpScale:.025,roughness:.88});
+}
+function wrap(m,s,lift){
+  add(geoFrom(120,40,(u,v)=>{
+    const a=u*Math.PI*1.07,front=Math.max(0,Math.cos(a));
+    const top=.5-front*front*1.2+lift+Math.pow(Math.abs(Math.sin(a*3.5+lift*5)),3)*.42;
+    const crease=Math.sin(a*13+v*4)*.035*v+Math.sin(a*23-v*9)*.015*v;
+    const r=(.34+Math.pow(v,.85)*1.65+Math.sin(a*8)*.08*v+crease+(u>0?.05:0)*v)*s;
+    return V(Math.sin(a)*r,-2.25+v*(top+2.25),Math.cos(a)*r*.8);
+  }),m);
+  add(geoFrom(80,10,(u,v)=>{
+    const a=u*Math.PI,r=(.34+(1-v)*(.48+Math.sin(a*11)*.07))*s;
+    return V(Math.sin(a)*r,-3.15+v*.9-lift*(1-v),Math.cos(a)*r*.8);
+  }),m);
+}
+const sebelum=bq.children.length;
+wrap(paper(WARNA_KERTAS),1,0);wrap(paper(WARNA_TISU),.93,.2);
+hits.push(...bq.children.slice(sebelum));   // kertas menghalangi ketukan dari belakang
+
+const silk=std({color:col(WARNA_PITA),roughness:.32,metalness:.2});
+const band=add(new THREE.CylinderGeometry(.39,.39,.24,48,1,true),silk);band.position.y=-2.22;band.scale.z=.83;
+[-1,1].forEach(d=>{
+  add(geoFrom(48,8,(u,v)=>{
+    const a=(u+1)*Math.PI,x=(1-Math.cos(a))*.34;
+    return V(d*x,-2.22+Math.sin(a)*x*.45+(v-.5)*(.1+x*.4)+x*.2,.39+Math.sin(a/2)*.14+Math.sin(v*Math.PI)*.04);
+  }),silk);
+  add(geoFrom(6,30,(u,v)=>V(d*(.05+v*.5)+u*.1,-2.22-v*1.3+u*d*v*.06,.42+Math.sin(v*5)*.09+u*u*.03)),silk);
+});
+add(new THREE.SphereGeometry(.12,20,14),silk).position.set(0,-2.22,.43);
+
+// kartu ucapan yang terselip di buket
+function drawCard(g){
+  g.setTransform(1,0,0,512/356,0,0);
+  g.fillStyle='#fbf5ea';g.fillRect(0,0,512,356);
+  g.strokeStyle='#b58a60';g.lineWidth=5;g.strokeRect(20,20,472,316);
+  g.lineWidth=1.5;g.strokeRect(32,32,448,292);
+  g.textAlign='center';g.fillStyle='#8a1c30';
+  g.font="600 66px 'Dancing Script', cursive";g.fillText('For '+namaEl.textContent,256,140,420);
+  g.fillStyle='#b58a60';g.fillRect(176,182,160,2);
+  g.fillStyle='#6b2330';g.font='italic 28px Georgia';g.fillText('tap to open your letter',256,250);
+}
+const namaEl=document.getElementById('nama');namaEl.textContent=NAMA;
+const cardTex=tex(drawCard);
+const redraw=()=>{drawCard(cardTex.image.getContext('2d'));cardTex.needsUpdate=true};
+document.fonts.load("600 66px 'Dancing Script'").then(redraw,redraw);
+namaEl.oninput=redraw;
+const kartu=add(new THREE.BoxGeometry(1.1,.76,.025),std({map:cardTex,emissive:col('#2a2620')}));
+kartu.position.set(.55,-1.15,1.3);kartu.rotation.set(-.2,.22,-.09);
+kartu.userData.card=true;hits.push(kartu);
+
+const dlg=document.getElementById('kartu');
+document.getElementById('tutup').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+
+// kelopak mawar berjatuhan saat surat dibuka
+const kel=document.getElementById('kelopak');
+function hujan(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!kel.showPopover)return;
+  kel.replaceChildren();
+  for(let i=0;i<46;i++){
+    const r=Math.random,s=11+r()*15,tone=['#c4162f','#a80f24','#d9304a','#e8738a','#8f0c20'][Math.floor(r()*5)];
+    const p=document.createElement('i'),w=document.createElement('span'),b=document.createElement('b');
+    p.style.cssText='left:'+r()*100+'%;animation-duration:'+(7+r()*6)+'s;animation-delay:-'+r()*13+'s';
+    w.style.cssText='--x:'+(20+r()*50)+'px;animation-duration:'+(2.4+r()*2.4)+'s;animation-delay:-'+r()*4+'s';
+    b.style.cssText='width:'+s+'px;height:'+s*1.25+'px;--c:'+tone+';animation-duration:'+(1.6+r()*2)+'s;animation-delay:-'+r()*3+'s'+(s>22?';filter:blur(1px)':'');
+    w.appendChild(b);p.appendChild(w);kel.appendChild(p);
+  }
+  try{kel.showPopover()}catch(e){}
+}
+dlg.addEventListener('close',()=>{try{kel.hidePopover()}catch(e){}});
+
+// pusat putaran di tengah buket
+const pivot=new THREE.Group();pivot.position.y=-.65;bq.position.y=.65;pivot.add(bq);scene.add(pivot);
+
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;
+  const d=Math.max(10,5.3/(.57*cam.aspect));
+  cam.position.set(0,d*.22,d);cam.lookAt(0,-.65,0);cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+// ketuk bunga = mekar/kuncup, geser = putar
+let last=null,start=null,jauh=0;
+const ray=new THREE.Raycaster();
+stage.onpointerdown=e=>{last=start={x:e.clientX,y:e.clientY};jauh=0;stage.setPointerCapture(e.pointerId)};
+stage.onpointermove=e=>{
+  if(!last)return;
+  pivot.rotation.y+=(e.clientX-last.x)*.008;
+  // geser ke atas = lihat dari atas; tidak bisa sampai terlihat bagian bawah
+  pivot.rotation.x=Math.max(0,Math.min(1.2,pivot.rotation.x-(e.clientY-last.y)*.008));
+  last={x:e.clientX,y:e.clientY};
+  jauh=Math.max(jauh,Math.hypot(e.clientX-start.x,e.clientY-start.y));
+};
+stage.onpointercancel=()=>last=null;
+stage.onpointerup=e=>{
+  last=null;
+  if(jauh>8)return;
+  const b=R.domElement.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const h=ray.intersectObjects(hits)[0];
+  if(!h)return;
+  const {rose:r,card}=h.object.userData;
+  if(card){dlg.showModal();dlg.scrollTop=0;hujan()}
+  if(r){r.target=r.target?0:1;r.delay=0}
+};
+
+// ketuk kabut = bunga mekar satu per satu
+const kabut=document.getElementById('kabut');
+kabut.onclick=()=>{
+  if(document.body.classList.contains('buka'))return;
+  document.body.classList.add('buka');
+  roses.forEach(r=>{r.target=r.final;r.delay=1+r.order*.5});
+  setTimeout(()=>kabut.remove(),3600);
+};
+
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=new THREE.Clock();
+let time=0;
+(function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05);time+=dt;
+  roses.forEach(r=>{
+    if(r.delay>0)r.delay-=dt;
+    else r.open+=(r.target-r.open)*Math.min(1,dt*2.2);
+    r.petals.forEach((m,i)=>m.morphTargetInfluences[0]=sm(r.open*1.35-(1-i/N)*.35));
+  });
+  bq.rotation.y=still?0:Math.sin(time*.4)*.1;
+  R.render(scene,cam);
+})();
+</script>
+</body>
+</html>
