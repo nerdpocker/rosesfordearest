@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A Bouquet for You</title>
+<title>Keep this rose</title>
 <meta name="claude:search" content="A realistic 3D rose bouquet with kraft paper, ribbon and baby’s breath. Tap a flower to bloom or close it, drag to turn it, and open the tucked-in love letter card.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;1,400&family=Dancing+Script:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,7 @@ dialog h2{font:600 42px/1.15 'Dancing Script',cursive;color:#8a1c30;text-align:c
 </head>
 <body>
 <header>
-<h1>A bouquet for you</h1>
+<h1>Keep this rose</h1>
 <p>Flowers that will never wilt.</p>
 </header>
 <div id="stage"></div>
@@ -69,16 +69,17 @@ dialog h2{font:600 42px/1.15 'Dancing Script',cursive;color:#8a1c30;text-align:c
 <span class="awan a1"></span><span class="awan a2"></span><span class="awan a3"></span>
 <span class="teks">Something is waiting for you…<small>tap to reveal</small></span>
 </button>
+<audio id="lagu" src="sound.mp3" loop preload="auto"></audio>
 <dialog id="kartu" autofocus>
 <div class="surat">
 <h2>For <span id="nama"></span></h2>
 <div class="garis" aria-hidden="true"></div>
-<p>My love,</p>
+<p>My love, Cesar.</p>
 <p>I wanted to give you flowers that stay. Real ones fade after a week, but what I feel for you doesn’t, so I made you these.</p>
 <p>Thank you for the little things: the way you laugh, the way you listen, and how an ordinary day feels softer because you’re in it.</p>
 <p>On your tired days, open this again. Let every rose remind you that someone is proud of you, rooting for you, and choosing you.</p>
 <p>I love you, today and on all the days after.</p>
-<p class="ttd">Forever yours ♥<br>@ganggers</p>
+<p class="ttd">Forever yours <br>Theodore</p>
 <button id="tutup">Close</button>
 </div>
 </dialog>
@@ -91,7 +92,7 @@ const WARNA_KERTAS = '#b58a60';
 const WARNA_TISU   = '#efe5d8';
 const WARNA_PITA   = '#e6cbbb';
 // ===== ATUR NAMA PACAR DI SINI =====
-const NAMA = 'My Love';   // ganti dengan nama bf/gf
+const NAMA = 'Cesar';   // ganti dengan nama bf/gf
 // ==============================
 
 const stage=document.getElementById('stage');
@@ -365,6 +366,7 @@ const kabut=document.getElementById('kabut');
 kabut.onclick=()=>{
   if(document.body.classList.contains('buka'))return;
   document.body.classList.add('buka');
+  const lagu=document.getElementById('lagu');lagu.volume=1;lagu.play().catch(()=>{});
   roses.forEach(r=>{r.target=r.final;r.delay=1+r.order*.5});
   setTimeout(()=>kabut.remove(),3600);
 };
